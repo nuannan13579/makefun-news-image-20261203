@@ -26,7 +26,7 @@ def font(name, size):
     return ImageFont.truetype(f"{FONT_DIR}/{name}", size)
 
 
-F_TITLE = font("DejaVuSans-Bold.ttf", 64)
+F_TITLE = font("DejaVuSans-Bold.ttf", 50)
 F_DATE = font("DejaVuSans-Bold.ttf", 34)
 F_SUB = font("DejaVuSans.ttf", 21)
 F_KICK = font("DejaVuSans-Bold.ttf", 17)
@@ -99,9 +99,8 @@ def wrap(draw, text, fnt, width):
     return lines
 
 
-def draw_icon(d, kind, cx, cy, color):
-    """Small pictogram centred at (cx, cy), inside a ~58px box."""
-    s = 29  # half-size
+def draw_icon(d, kind, cx, cy, color, s=18):
+    """Small pictogram centred at (cx, cy), inside a ~2*s box."""
     if kind == "flame":
         d.polygon(
             [
@@ -198,11 +197,12 @@ def main():
         x = mx + (i % 2) * (pw + gx)
         y = top + (i // 2) * (ph + gy)
         d.rounded_rectangle([x, y, x + pw, y + ph], radius=10, fill=CARD, outline=INK, width=2)
-        # kicker chip
-        d.rounded_rectangle([x + 16, y + 14, x + 16 + 210, y + 44], radius=6, fill=st["color"])
-        d.text((x + 26, y + 19), st["kicker"], font=F_KICK, fill=(255, 255, 255))
-        # pictogram top-right
-        draw_icon(d, st["icon"], x + pw - 52, y + 52, st["color"])
+        # kicker chip, sized to its text
+        chip_w = int(d.textlength(st["kicker"], font=F_KICK)) + 24
+        d.rounded_rectangle([x + 16, y + 14, x + 16 + chip_w, y + 44], radius=6, fill=st["color"])
+        d.text((x + 28, y + 19), st["kicker"], font=F_KICK, fill=(255, 255, 255))
+        # pictogram at the right of the kicker row, clear of the headline
+        draw_icon(d, st["icon"], x + pw - 44, y + 29, st["color"])
         # headline (2 lines max)
         head_lines = wrap(d, st["headline"], F_HEAD, pw - 32)[:2]
         hy = y + 56
